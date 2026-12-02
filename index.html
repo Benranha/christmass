@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Globo de Neve</title>
+  <meta name="description" content="Balance o celular e veja a neve rodopiar. Calendário do Advento com uma mensagem por dia até o Natal.">
+  <meta name="theme-color" content="#0a1230">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Globo de Neve">
+  <meta property="og:title" content="Globo de Neve">
+  <meta property="og:description" content="Balance o celular e veja a neve rodopiar. Uma mensagem por dia até o Natal.">
+  <meta property="og:image" content="icons/icon-512.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button id="btnShare" class="icon-btn" aria-label="Compartilhar">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+      </button>
+      <h1 class="title">Globo de Neve</h1>
+      <button id="btnInstall" class="pill" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
+        Baixar
+      </button>
+      <span id="unlockedBadge" class="badge" hidden>✨ Completo</span>
+    </header>
+
+    <nav class="modes" role="tablist" aria-label="Modo">
+      <button role="tab" data-mode="advento" aria-selected="true">🗓️ Advento</button>
+      <button role="tab" data-mode="freestyle" aria-selected="false">🎨 Freestyle</button>
+    </nav>
+
+    <main class="stage">
+      <canvas id="globe" aria-label="Globo de neve. Toque, arraste ou balance o celular para agitar a neve."></canvas>
+      <button id="btnMotion" class="motion-btn" hidden>📳 Ativar o balanço do celular</button>
+      <p id="hint" class="hint"></p>
+    </main>
+
+    <section id="panelAdvento" class="panel">
+      <article class="card" id="adventCard">
+        <div class="card-meta" id="adventMeta"></div>
+        <h2 id="adventTitle"></h2>
+        <p id="adventText"></p>
+      </article>
+      <button id="btnCalendar" class="btn btn-secondary">Abrir o calendário</button>
+    </section>
+
+    <section id="panelFree" class="panel" hidden>
+      <div class="row-label">Globos</div>
+      <div class="chips scroll" id="modelChips"></div>
+      <div class="row-label">Neve</div>
+      <div class="chips scroll" id="snowChips"></div>
+      <div class="row-label">Base</div>
+      <div class="chips scroll" id="baseChips"></div>
+    </section>
+  </div>
+
+  <!-- Baixar / instalar -->
+  <dialog id="dlgInstall" class="sheet">
+    <div class="sheet-body">
+      <div class="sheet-globe" aria-hidden="true">❄️</div>
+      <h2>Baixe para a melhor experiência</h2>
+      <p id="installReason" class="muted">Instale o Globo de Neve no seu celular e libere tudo:</p>
+      <ul class="perks">
+        <li>🔮 Todos os 8 globos no Freestyle</li>
+        <li>🗓️ Calendário do Advento completo, com os dias anteriores</li>
+        <li>🌟 O globo especial de Natal no dia 25</li>
+        <li>✨ Todas as neves e bases</li>
+        <li>📴 Funciona sem internet, em tela cheia</li>
+      </ul>
+      <div id="installAction"></div>
+      <button class="btn btn-ghost" data-close>Continuar no navegador</button>
+    </div>
+  </dialog>
+
+  <!-- Compartilhar -->
+  <dialog id="dlgShare" class="sheet">
+    <div class="sheet-body">
+      <h2>Compartilhe a magia</h2>
+      <p class="muted">Aponte a câmera do outro celular para o QR code</p>
+      <div class="qr-wrap"><canvas id="qr" width="232" height="232" aria-label="QR code do link"></canvas></div>
+      <p id="shareUrl" class="share-url"></p>
+      <button id="btnNativeShare" class="btn btn-primary">Compartilhar…</button>
+      <button id="btnCopy" class="btn btn-secondary">Copiar link</button>
+      <button class="btn btn-ghost" data-close>Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Calendário -->
+  <dialog id="dlgCalendar" class="sheet">
+    <div class="sheet-body">
+      <h2>Calendário do Advento</h2>
+      <p id="calendarNote" class="muted"></p>
+      <div class="doors" id="doors"></div>
+      <button class="btn btn-ghost" data-close>Fechar</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
