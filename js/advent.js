@@ -1,54 +1,250 @@
-// Calendário do Advento: mensagens do dia 1 ao 24 de dezembro, e o Natal no dia 25.
+// Calendário do Advento cristão.
+//
+// As quatro semanas seguem as velas da coroa do Advento (Esperança, Paz,
+// Alegria e Amor) e o dia 25 é a vela de Cristo. Os dias seguem a tradição
+// da Árvore de Jessé: a história da salvação, da Criação até Belém.
+//
+// Versículos: tradução de João Ferreira de Almeida (domínio público),
+// com a ortografia atualizada e o texto mantido.
 
-export const MESSAGES = {
-  1: { title: 'A contagem começou', text: 'Hoje acende a primeira luz do Advento. Que os próximos dias tragam calma, abraços e boas surpresas.' },
-  2: { title: 'Um pedido no globo', text: 'Balance o globo e faça um pedido para alguém que você ama. Depois, conte para essa pessoa o que pediu.' },
-  3: { title: 'Gratidão', text: 'Escreva três coisas boas que aconteceram neste ano. Pode ser coisa pequena: elas também contam.' },
-  4: { title: 'Lembrei de você', text: 'Mande uma mensagem para alguém com quem você não fala há tempo. Um "lembrei de você" já basta.' },
-  5: { title: 'Luzes acesas', text: 'Dia de enfeitar: uma luz na janela, uma vela na mesa ou um laço na porta. A casa também sente o Natal.' },
-  6: { title: 'Doce de dezembro', text: 'Faça ou compre um docinho e divida com alguém. Natal tem gosto de partilha.' },
-  7: { title: 'Trilha sonora', text: 'Coloque sua música de Natal favorita e cante junto, mesmo desafinado. Ninguém está julgando.' },
-  8: { title: 'Mãos que ajudam', text: 'Separe uma roupa, um brinquedo ou um alimento para doar. Alguém vai sentir esse carinho.' },
-  9: { title: 'Natal de antigamente', text: 'Procure uma foto de um Natal passado e mande para quem aparece nela.' },
-  10: { title: 'Bilhete escondido', text: 'Escreva um bilhete à mão para alguém da sua casa e deixe num lugar inesperado.' },
-  11: { title: 'Pausa', text: 'Fique dez minutos longe da tela, respire fundo e olhe o céu. A pressa pode esperar um pouco.' },
-  12: { title: 'Receita de família', text: 'Pergunte a alguém mais velho sobre uma receita ou tradição de Natal da família. Anote antes que se perca.' },
-  13: { title: 'Elogio de graça', text: 'Elogie alguém hoje: o porteiro, um colega, quem te atender no mercado. Custa nada e ilumina o dia.' },
-  14: { title: 'Sessão pipoca', text: 'Escolha um filme de Natal, faça pipoca e chame alguém para assistir junto.' },
-  15: { title: 'Deixar ir', text: 'Natal é recomeço. Se tem alguma mágoa guardada, que tal deixar ela ir hoje?' },
-  16: { title: 'Estrela-guia', text: 'À noite, procure a estrela mais brilhante do céu. Que ela guie seus próximos passos.' },
-  17: { title: 'Presente sem embrulho', text: 'Dê seu tempo: uma conversa sem celular vale mais que muito presente.' },
-  18: { title: 'Mesa posta', text: 'Planeje a ceia: quem vem, o que cada um traz e quem vai contar as histórias de sempre.' },
-  19: { title: 'Gentileza secreta', text: 'Faça uma gentileza sem contar para ninguém. O segredo deixa tudo mais especial.' },
-  20: { title: 'Cheiro de Natal', text: 'Canela, cravo, panetone, rabanada... Qual cheiro te lembra o Natal? Vá atrás dele hoje.' },
-  21: { title: 'O dia mais longo', text: 'Começa o verão e hoje é o dia mais longo do ano no Brasil. Aproveite a luz extra para fazer algo ao ar livre.' },
-  22: { title: 'Desejos para o ano novo', text: 'Escreva três desejos para o próximo ano e guarde num lugar especial. Em dezembro que vem, você confere.' },
-  23: { title: 'Quase lá', text: 'Amanhã é véspera! Termine os últimos preparativos, mas não esqueça de descansar.' },
-  24: { title: 'Véspera de Natal', text: 'Hoje a casa se enche. Que a ceia seja leve, as conversas longas e os abraços bem apertados.' },
-  25: { title: 'Feliz Natal!', text: 'Que a paz deste dia fique com você o ano inteiro. Obrigado por contar os dias com a gente. Feliz Natal! 🎄' },
+export const WEEKS = [
+  { name: 'Esperança', week: 'Semana da esperança', candle: 'Vela da Profecia' },
+  { name: 'Paz', week: 'Semana da paz', candle: 'Vela de Belém' },
+  { name: 'Alegria', week: 'Semana da alegria', candle: 'Vela dos Pastores' },
+  { name: 'Amor', week: 'Semana do amor', candle: 'Vela dos Anjos' },
+  { name: 'Cristo', week: 'Natal', candle: 'Vela de Cristo' },
+];
+
+export const DAYS = {
+  1: {
+    title: 'No princípio',
+    scene: 'criacao',
+    ref: 'Gênesis 1:1',
+    verse: 'No princípio criou Deus os céus e a terra.',
+    reflection: 'Antes de tudo existir, Deus já estava lá. O Natal começa aqui: o mesmo Criador do céu e da terra escolheu entrar na própria criação como um bebê.',
+    practice: 'Olhe o céu por um minuto e agradeça a Deus por uma coisa que ele criou e que você ama.',
+  },
+  2: {
+    title: 'A primeira promessa',
+    scene: 'promessa',
+    ref: 'Gênesis 3:15',
+    verse: 'E porei inimizade entre ti e a mulher, e entre a tua semente e a sua semente: esta te ferirá a cabeça, e tu lhe ferirás o calcanhar.',
+    reflection: 'Logo depois da primeira desobediência, Deus já fez uma promessa: um descendente da mulher venceria o mal. É o primeiro anúncio do Salvador na Bíblia, e o Advento é a espera por ele.',
+    practice: 'Pense num erro seu e lembre: Deus não desiste de quem erra. Peça perdão a quem você magoou.',
+  },
+  3: {
+    title: 'O arco nas nuvens',
+    scene: 'arca',
+    ref: 'Gênesis 9:13',
+    verse: 'O meu arco tenho posto na nuvem: este será por sinal do concerto entre mim e a terra.',
+    reflection: 'Depois do dilúvio, Deus pôs o arco-íris como sinal de que cumpre o que promete. Todas as promessas de Deus apontam para Jesus, que veio cumprir cada uma delas.',
+    practice: 'Cumpra hoje uma promessa pequena que você fez a alguém.',
+  },
+  4: {
+    title: 'Conte as estrelas',
+    scene: 'estrelas',
+    ref: 'Gênesis 15:5',
+    verse: 'Então o levou fora, e disse: Olha agora para os céus, e conta as estrelas, se as podes contar. E disse-lhe: Assim será a tua semente.',
+    reflection: 'Abraão era velho e não tinha filhos, mas creu quando Deus disse que sua família seria como as estrelas. Dessa família nasceria Jesus, a bênção prometida para todas as nações.',
+    practice: 'À noite, tente contar as estrelas e entregue a Deus algo que parece impossível para você.',
+  },
+  5: {
+    title: 'A escada até o céu',
+    scene: 'escada',
+    ref: 'Gênesis 28:15',
+    verse: 'E eis que estou contigo, e te guardarei por onde quer que fores, e te farei tornar a esta terra: porque te não deixarei, até que te haja feito o que te tenho dito.',
+    reflection: 'Fugindo de casa, Jacó sonhou com uma escada que ligava a terra ao céu. Jesus disse que ele mesmo é essa ligação (João 1:51). Em Belém, o céu desceu até nós.',
+    practice: 'Escreva num papel "Deus está comigo" e leve no bolso o dia todo.',
+  },
+  6: {
+    title: 'O mal virou bem',
+    scene: 'tunica',
+    ref: 'Gênesis 50:20',
+    verse: 'Vós bem intentastes mal contra mim, porém Deus o intentou para bem, para fazer como está neste dia, para conservar em vida a um povo grande.',
+    reflection: 'Vendido pelos próprios irmãos, José viu Deus transformar o mal em bem e salvar muitas vidas. Deus usa até os caminhos difíceis para cumprir seu plano de salvação, que chega ao ponto alto em Jesus.',
+    practice: 'Perdoe alguém hoje, como José perdoou os irmãos.',
+  },
+  7: {
+    title: 'Um caminho no mar',
+    scene: 'mar',
+    ref: 'Êxodo 14:14',
+    verse: 'O Senhor pelejará por vós, e vos calareis.',
+    reflection: 'Diante do mar, o povo não tinha para onde fugir, e Deus abriu um caminho. Jesus veio fazer o mesmo por nós: abrir caminho onde sozinhos não conseguiríamos passar.',
+    practice: 'Fique dois minutos em silêncio e entregue a Deus uma preocupação.',
+  },
+  8: {
+    title: 'O teu Deus é o meu Deus',
+    scene: 'trigo',
+    ref: 'Rute 1:16',
+    verse: 'Aonde quer que tu fores irei eu, e onde quer que pousares à noite ali pousarei eu; o teu povo é o meu povo, o teu Deus é o meu Deus.',
+    reflection: 'Rute era estrangeira e escolheu, por amor, ficar com o povo de Deus. Ela se tornou bisavó do rei Davi e entrou na família de Jesus. No Natal, todos são convidados.',
+    practice: 'Acolha alguém que está sozinho: um convite, uma ligação, um lugar à mesa.',
+  },
+  9: {
+    title: 'O pastor de Belém',
+    scene: 'pastor',
+    ref: 'Salmo 23:1',
+    verse: 'O Senhor é o meu pastor, nada me faltará.',
+    reflection: 'Davi cuidava de ovelhas em Belém quando Deus o escolheu para ser rei. Cerca de mil anos depois, na mesma cidade, nasceu Jesus, que se chamou de Bom Pastor.',
+    practice: 'Leia o Salmo 23 inteiro em voz alta.',
+  },
+  10: {
+    title: 'Um menino nos nasceu',
+    scene: 'profecia',
+    ref: 'Isaías 9:6',
+    verse: 'Porque um menino nos nasceu, um filho se nos deu, e o principado está sobre os seus ombros, e o seu nome se chama Maravilhoso, Conselheiro, Deus forte, Pai da eternidade, Príncipe da paz.',
+    reflection: 'Cerca de setecentos anos antes de Belém, o profeta Isaías anunciou um menino com nomes que só cabem a Deus. Esse menino é Jesus.',
+    practice: 'Escolha um desses nomes e use-o para conversar com Deus hoje.',
+  },
+  11: {
+    title: 'O broto de Jessé',
+    scene: 'tronco',
+    ref: 'Isaías 11:1',
+    verse: 'Porque sairá uma vara do tronco de Jessé, e um renovo crescerá das suas raízes.',
+    reflection: 'Da família de Jessé, pai do rei Davi, parecia ter sobrado só um toco. Mas Deus prometeu um broto novo, e Jesus nasceu dessa raiz. Daqui vem a tradição da Árvore de Jessé.',
+    practice: 'Lembre algo que parecia acabado e que Deus fez brotar de novo. Agradeça.',
+  },
+  12: {
+    title: 'O lobo e o cordeiro',
+    scene: 'lobo',
+    ref: 'Isaías 11:6',
+    verse: 'E morará o lobo com o cordeiro, e o leopardo com o cabrito se deitará, e o bezerro, e o filho de leão e o animal cevado andarão juntos, e um menino pequeno os guiará.',
+    reflection: 'Isaías viu um mundo onde até inimigos naturais vivem em paz. É a paz que Jesus veio trazer: primeiro entre nós e Deus, depois entre as pessoas.',
+    practice: 'Faça as pazes com alguém, ou dê o primeiro passo.',
+  },
+  13: {
+    title: 'A pequena Belém',
+    scene: 'belem',
+    ref: 'Miqueias 5:2',
+    verse: 'E tu, Belém-Efrata, ainda que és pequena entre os milhares de Judá, de ti me sairá o que será Senhor em Israel, e cujas saídas são desde os tempos antigos, desde os dias da eternidade.',
+    reflection: 'Belém era uma cidade pequena e sem importância, mas o profeta Miqueias anunciou que dali viria o Senhor de Israel. Deus gosta de começar pelo que é pequeno.',
+    practice: 'Dê atenção hoje a uma pessoa que costuma passar despercebida.',
+  },
+  14: {
+    title: 'Preparem o caminho',
+    scene: 'deserto',
+    ref: 'Isaías 40:3',
+    verse: 'Voz do que clama no deserto: Aparelhai o caminho do Senhor: endireitai no ermo vereda a nosso Deus.',
+    reflection: 'Antes de Jesus começar sua missão, João Batista preparou o caminho chamando o povo a mudar de vida. O Advento é esse tempo de preparar o coração.',
+    practice: 'Arrume um canto da casa enquanto pede a Deus que arrume o seu coração.',
+  },
+  15: {
+    title: 'O sim de Maria',
+    scene: 'anunciacao',
+    ref: 'Lucas 1:38',
+    verse: 'Disse então Maria: Eis aqui a serva do Senhor; cumpra-se em mim segundo a tua palavra.',
+    reflection: 'O anjo Gabriel anunciou a Maria que ela seria mãe do Filho de Deus. Ela não entendia tudo, mas confiou e disse sim.',
+    practice: 'Diga sim a algo bom que você vem adiando.',
+  },
+  16: {
+    title: 'O cântico de Maria',
+    scene: 'cantico',
+    ref: 'Lucas 1:46-47',
+    verse: 'Disse então Maria: A minha alma engrandece ao Senhor, e o meu espírito se alegra em Deus meu Salvador.',
+    reflection: 'Grávida, Maria cantou de alegria porque Deus olha para os humildes. A alegria verdadeira do Natal é saber que Deus se lembrou de nós.',
+    practice: 'Escreva três motivos de gratidão e agradeça em voz alta.',
+  },
+  17: {
+    title: 'O sonho de José',
+    scene: 'sonho',
+    ref: 'Mateus 1:21',
+    verse: 'E dará à luz um filho e chamarás o seu nome Jesus; porque ele salvará o seu povo dos seus pecados.',
+    reflection: 'José, o carpinteiro, pensou em deixar Maria em segredo, mas um anjo lhe falou em sonho. O menino se chamaria Jesus, que quer dizer "o Senhor salva".',
+    practice: 'Descubra o significado do seu nome e agradeça a Deus pela sua vida.',
+  },
+  18: {
+    title: 'Deus conosco',
+    scene: 'emanuel',
+    ref: 'Mateus 1:23',
+    verse: 'Eis que a virgem conceberá e dará à luz um filho, e chamá-lo-ão pelo nome Emanuel, que traduzido é: Deus conosco.',
+    reflection: 'Emanuel quer dizer Deus conosco. No Natal, Deus não ficou distante: veio morar perto, no meio da nossa vida comum.',
+    practice: 'Acenda uma luz à noite e lembre: Deus está com você.',
+  },
+  19: {
+    title: 'A caminho de Belém',
+    scene: 'viagem',
+    ref: 'Lucas 2:4',
+    verse: 'E subiu também José da Galileia, da cidade de Nazaré, à Judeia, à cidade de Davi, chamada Belém (porque era da casa e família de Davi).',
+    reflection: 'Por causa de um recenseamento, José e Maria viajaram cerca de 150 quilômetros, com ela grávida, de Nazaré até Belém. Assim se cumpriu a profecia de Miqueias.',
+    practice: 'Ajude hoje alguém que está cansado.',
+  },
+  20: {
+    title: 'Não havia lugar',
+    scene: 'estalagem',
+    ref: 'Lucas 2:7',
+    verse: 'E deu à luz a seu filho primogênito, e envolveu-o em panos, e deitou-o numa manjedoura, porque não havia lugar para eles na estalagem.',
+    reflection: 'Não havia lugar na hospedaria, e o Rei nasceu entre os animais, deitado numa manjedoura. O Natal pergunta: tem lugar para Jesus em mim?',
+    practice: 'Abra espaço no seu dia para um tempo de oração.',
+  },
+  21: {
+    title: 'Pastores no campo',
+    scene: 'pastores',
+    ref: 'Lucas 2:8',
+    verse: 'Ora havia naquela mesma comarca pastores que estavam no campo, e guardavam durante as vigílias da noite o seu rebanho.',
+    reflection: 'Os primeiros a saber do nascimento foram pastores, gente simples trabalhando no turno da noite. A boa notícia é para todos.',
+    practice: 'Agradeça a quem trabalha enquanto você descansa.',
+  },
+  22: {
+    title: 'Glória nas alturas',
+    scene: 'anjos',
+    ref: 'Lucas 2:13-14',
+    verse: 'E, no mesmo instante, apareceu com o anjo uma multidão dos exércitos celestiais, louvando a Deus, e dizendo: Glória a Deus nas alturas, paz na terra, boa vontade para os homens.',
+    reflection: 'O céu inteiro celebrou: uma multidão de anjos louvou a Deus e anunciou paz na terra. Antes de tudo, o Natal é motivo de adoração.',
+    practice: 'Cante um hino de Natal com a família.',
+  },
+  23: {
+    title: 'A estrela dos magos',
+    scene: 'magos',
+    ref: 'Mateus 2:10',
+    verse: 'E, vendo eles a estrela, alegraram-se muito com grande alegria.',
+    reflection: 'Os magos vieram de longe seguindo a estrela e se encheram de alegria quando ela parou sobre o lugar onde estava o menino. Quem procura Jesus de verdade, encontra.',
+    practice: 'Separe um presente para alguém que não pode retribuir.',
+  },
+  24: {
+    title: 'Uma grande luz',
+    scene: 'luz',
+    ref: 'Isaías 9:2',
+    verse: 'O povo que andava em trevas, viu uma grande luz, e sobre os que habitavam na terra da sombra de morte resplandeceu uma luz.',
+    reflection: 'É véspera de Natal. A luz que Isaías anunciou está chegando. Mais tarde, Jesus diria: "Eu sou a luz do mundo" (João 8:12).',
+    practice: 'Antes da ceia, leia em família Lucas 2:1-20.',
+  },
+  25: {
+    title: 'Nasceu o Salvador',
+    scene: 'natal',
+    ref: 'Lucas 2:10-11',
+    verse: 'Não temais, porque eis aqui vos dou novas de grande alegria, que será para todo o povo: Que hoje, na cidade de Davi, vos nasceu o Salvador, que é Cristo, o Senhor.',
+    reflection: 'Este é o verdadeiro significado do Natal: "Porque Deus amou o mundo de tal maneira, que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna" (João 3:16).',
+    practice: 'Conte para alguém por que Jesus é a razão do Natal.',
+  },
 };
 
-const CYCLE_SCENES = ['boneco', 'arvore', 'cabana', 'vila', 'rena', 'pinguins', 'presentes', 'aurora'];
-const CYCLE_SNOW = ['neve', 'neve', 'dourada', 'neve', 'estrelas', 'neve', 'colorida', 'neve'];
-const CYCLE_BASE = ['vermelho', 'madeira', 'azul', 'vermelho', 'madeira', 'prata', 'vermelho', 'azul'];
+/** Semana do Advento (0 a 3) ou 4 para o Natal. */
+export function weekOf(day) {
+  if (day >= 25) return 4;
+  return Math.min(3, Math.floor((day - 1) / 6));
+}
+
+// cores litúrgicas: roxo nas semanas, rosa na semana da alegria, dourado no Natal
+const WEEK_BASE = ['roxo', 'roxo', 'rosa', 'roxo'];
+const STARRY = new Set(['estrelas', 'escada', 'anjos', 'magos', 'pastores']);
 
 /** Configuração do globo de cada dia. */
 export function adventGlobe(day) {
+  const d = DAYS[Math.max(1, Math.min(25, day))];
   if (day >= 25) {
-    return { scene: 'natal', snow: 'natal', base: 'dourado', plaque: 'FELIZ NATAL', special: true };
+    return { scene: d.scene, snow: 'natal', base: 'dourado', plaque: 'FELIZ NATAL', special: true };
   }
-  const i = (day - 1) % CYCLE_SCENES.length;
   return {
-    scene: day === 24 ? 'vila' : CYCLE_SCENES[i],
-    snow: day === 24 ? 'estrelas' : CYCLE_SNOW[i],
-    base: CYCLE_BASE[i],
+    scene: d.scene,
+    snow: STARRY.has(d.scene) ? 'estrelas' : 'neve',
+    base: WEEK_BASE[weekOf(day)],
     plaque: `DIA ${day}`,
     special: false,
   };
 }
 
 export function sceneForDay(day) {
-  return adventGlobe(day).scene;
+  return DAYS[Math.max(1, Math.min(25, day))].scene;
 }
 
 const DAY_MS = 86400000;
@@ -74,4 +270,11 @@ export function adventInfo(now = new Date(), override = null) {
   const dec1 = new Date(now.getFullYear(), 11, 1);
   const days = Math.round((dec1 - midnight(now)) / DAY_MS);
   return { phase: 'espera', today: 0, daysToChristmas: days + 24, daysToAdvent: days };
+}
+
+/** Dias do Advento cujo globo já foi liberado no Freestyle. */
+export function releasedDays(info) {
+  // fora da época, a coleção do ano fica completa
+  const last = info.phase === 'espera' ? 25 : info.today;
+  return Array.from({ length: last }, (_, i) => i + 1);
 }

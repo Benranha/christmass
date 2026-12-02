@@ -8,21 +8,21 @@ export const groundY = (x) => GROUND + 0.06 * x * x;
 
 /* ---------- utilitários de desenho ---------- */
 
-function circle(ctx, x, y, r, fill) {
+export function circle(ctx, x, y, r, fill) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
   ctx.fillStyle = fill;
   ctx.fill();
 }
 
-function ellipse(ctx, x, y, rx, ry, fill, rot = 0) {
+export function ellipse(ctx, x, y, rx, ry, fill, rot = 0) {
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, rot, 0, TAU);
   ctx.fillStyle = fill;
   ctx.fill();
 }
 
-function rr(ctx, x, y, w, h, r) {
+export function rr(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.lineTo(x + w - r, y);
@@ -36,7 +36,7 @@ function rr(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function line(ctx, x1, y1, x2, y2) {
+export function line(ctx, x1, y1, x2, y2) {
   ctx.beginPath();
   ctx.moveTo(x1, y1);
   ctx.lineTo(x2, y2);
@@ -56,7 +56,7 @@ export function starPath(ctx, x, y, r, points = 5, inner = 0.45, rot = -Math.PI 
   ctx.closePath();
 }
 
-function glow(ctx, x, y, r, color, alpha) {
+export function glow(ctx, x, y, r, color, alpha) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, color);
   g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -65,7 +65,7 @@ function glow(ctx, x, y, r, color, alpha) {
   ctx.globalAlpha = 1;
 }
 
-function snowBall(ctx, x, y, r) {
+export function snowBall(ctx, x, y, r) {
   const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
   g.addColorStop(0, '#ffffff');
   g.addColorStop(0.65, '#eef4fb');
@@ -73,11 +73,11 @@ function snowBall(ctx, x, y, r) {
   circle(ctx, x, y, r, g);
 }
 
-function shadow(ctx, x, w) {
+export function shadow(ctx, x, w) {
   ellipse(ctx, x, GROUND + 0.006, w, w * 0.15, 'rgba(50,70,120,0.22)');
 }
 
-function rng(seed) {
+export function rng(seed) {
   let s = seed >>> 0;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -95,7 +95,7 @@ const STARS = (() => {
   }));
 })();
 
-function drawStars(ctx, t, alpha = 1) {
+export function drawStars(ctx, t, alpha = 1) {
   ctx.fillStyle = '#ffffff';
   for (const st of STARS) {
     ctx.globalAlpha = alpha * (0.45 + 0.55 * Math.abs(Math.sin(t * 1.3 + st.p)));
@@ -106,7 +106,7 @@ function drawStars(ctx, t, alpha = 1) {
   ctx.globalAlpha = 1;
 }
 
-function drawMoon(ctx, x, y, r) {
+export function drawMoon(ctx, x, y, r) {
   glow(ctx, x, y, r * 3.2, 'rgba(255,246,210,0.55)', 0.6);
   circle(ctx, x, y, r, '#fff6d8');
   ctx.globalAlpha = 0.18;
@@ -116,7 +116,7 @@ function drawMoon(ctx, x, y, r) {
   ctx.globalAlpha = 1;
 }
 
-function drawAurora(ctx, t, palette = ['rgba(90,255,180,', 'rgba(160,120,255,']) {
+export function drawAurora(ctx, t, palette = ['rgba(90,255,180,', 'rgba(160,120,255,']) {
   for (let b = 0; b < palette.length; b++) {
     const g = ctx.createLinearGradient(0, 0, 0, 0.36);
     g.addColorStop(0, palette[b] + '0)');
@@ -138,7 +138,7 @@ function drawAurora(ctx, t, palette = ['rgba(90,255,180,', 'rgba(160,120,255,'])
   ctx.globalAlpha = 1;
 }
 
-function drawMountains(ctx) {
+export function drawMountains(ctx) {
   ctx.fillStyle = '#1b2f57';
   ctx.beginPath();
   ctx.moveTo(-1, 0.4);
@@ -169,7 +169,7 @@ function drawMountains(ctx) {
   }
 }
 
-function pine(ctx, x, base, h, color = '#1f5e3a', snow = true) {
+export function pine(ctx, x, base, h, color = '#1f5e3a', snow = true) {
   const w = h * 0.36;
   ctx.fillStyle = '#4a2e1a';
   ctx.fillRect(x - h * 0.03, base - h * 0.1, h * 0.06, h * 0.1);
@@ -685,7 +685,7 @@ export function drawPresents(ctx, t) {
   ellipse(ctx, ux, uy - 0.045, 0.045, 0.012, '#d6303a');
 }
 
-function shade(hex, amt) {
+export function shade(hex, amt) {
   const n = parseInt(hex.slice(1), 16);
   const f = (c) => Math.max(0, Math.min(255, Math.round(c + (amt > 0 ? (255 - c) * amt : c * amt))));
   const r = f(n >> 16);
@@ -716,40 +716,6 @@ function drawAuroraScene(ctx, t) {
     ctx.closePath();
     ctx.fill();
   }
-}
-
-export function drawChristmas(ctx, t) {
-  // árvore grande no centro
-  ctx.save();
-  ctx.translate(0.02, GROUND);
-  ctx.scale(1.12, 1.12);
-  ctx.translate(0, -GROUND);
-  drawTree(ctx, t);
-  ctx.restore();
-  // guirlanda de luzes extra
-  for (let i = 0; i < 16; i++) {
-    const u = i / 15;
-    const y = -0.15 + u * 0.6;
-    const half = 0.07 + u * 0.32;
-    const x = Math.sin(u * Math.PI * 3.2) * half;
-    const on = 0.5 + 0.5 * Math.sin(t * 5 - i * 0.9);
-    glow(ctx, x, y, 0.035, '#fff1b0', 0.7 * on);
-    circle(ctx, x, y, 0.007, '#fff6d0');
-  }
-  // boneco de neve pequeno à esquerda
-  ctx.save();
-  ctx.translate(-0.48, GROUND);
-  ctx.scale(0.62, 0.62);
-  ctx.translate(0, -GROUND);
-  drawSnowman(ctx, t + 1);
-  ctx.restore();
-  // presentes à direita
-  ctx.save();
-  ctx.translate(0.5, GROUND);
-  ctx.scale(0.55, 0.55);
-  ctx.translate(0, -GROUND);
-  drawPresents(ctx, t);
-  ctx.restore();
 }
 
 /* ---------- catálogo ---------- */
@@ -863,17 +829,6 @@ export const SCENES = {
       drawMountains(ctx);
     },
     draw: drawAuroraScene,
-  },
-  natal: {
-    name: 'Feliz Natal',
-    emoji: '🌟',
-    hidden: true,
-    sky: ['#0a0f2e', '#33296e'],
-    back: (ctx, t) => {
-      drawStars(ctx, t);
-      drawAurora(ctx, t, ['rgba(255,215,120,', 'rgba(120,255,200,']);
-    },
-    draw: drawChristmas,
   },
 };
 
