@@ -2,6 +2,7 @@
 // vidro, base e controles (arrastar, tocar e balançar o celular).
 
 import { SCENES, groundY, GROUND, starPath } from './scenes.js';
+import './advent-scenes.js';
 
 const TAU = Math.PI * 2;
 
@@ -19,6 +20,8 @@ export const BASES = {
   vermelho: { name: 'Vermelha', stops: ['#3a0910', '#c42a37', '#8f1a25', '#2e070c'], trim: '#f2d38a', plaque: '#f6e3b0', text: '#6b1019' },
   dourado: { name: 'Dourada', stops: ['#4f360b', '#f5d27a', '#c79a35', '#3d2a08'], trim: '#fff3c4', plaque: '#1d1640', text: '#ffe39a' },
   prata: { name: 'Prata', stops: ['#384150', '#e5e9f0', '#9aa3b2', '#2b323e'], trim: '#ffffff', plaque: '#1f2a44', text: '#e5e9f0' },
+  roxo: { name: 'Roxa', stops: ['#24123a', '#7a4fb0', '#4f2d7a', '#1c0e2e'], trim: '#e8c97a', plaque: '#f6ecd2', text: '#3d1f5e' },
+  rosa: { name: 'Rosa', stops: ['#5a1f3a', '#e58ab4', '#b8507e', '#47162d'], trim: '#fff1c9', plaque: '#fff3e6', text: '#7a2346' },
   azul: { name: 'Azul', stops: ['#08132c', '#3c62b8', '#21407f', '#060f22'], trim: '#f0d58c', plaque: '#f6e7bd', text: '#13265a' },
 };
 
@@ -418,9 +421,10 @@ export class SnowGlobe {
     if (this.scene.back) this.scene.back(ctx, this.t);
 
     // chão nevado
+    const gc = this.scene.ground || ['#ffffff', '#c3d5ee'];
     const gg = ctx.createLinearGradient(0, GROUND - 0.05, 0, 0.9);
-    gg.addColorStop(0, '#ffffff');
-    gg.addColorStop(1, '#c3d5ee');
+    gg.addColorStop(0, gc[0]);
+    gg.addColorStop(1, gc[1]);
     ctx.fillStyle = gg;
     ctx.beginPath();
     ctx.moveTo(-1, groundY(-1));
@@ -663,7 +667,7 @@ export function drawThumb(canvas, id, t = 1.3) {
   ctx.scale(1.28, 1.28);
   ctx.translate(0, -0.14);
   if (scene.back) scene.back(ctx, t);
-  ctx.fillStyle = '#f4f8ff';
+  ctx.fillStyle = (scene.ground || ['#f4f8ff'])[0];
   ctx.beginPath();
   ctx.moveTo(-1, groundY(-1));
   for (let x = -1; x <= 1.001; x += 0.1) ctx.lineTo(x, groundY(x));

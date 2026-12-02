@@ -1,6 +1,6 @@
 import { SnowGlobe, SNOW_TYPES, BASES, drawThumb } from './globe.js';
 import { SCENES, FREESTYLE_ORDER } from './scenes.js';
-import { MESSAGES, adventGlobe, adventInfo, sceneForDay } from './advent.js';
+import { DAYS, WEEKS, weekOf, adventGlobe, adventInfo, sceneForDay, releasedDays } from './advent.js';
 import qrcode from './vendor/qrcode.mjs';
 
 /* ---------- o que fica liberado sem instalar ---------- */
@@ -12,7 +12,7 @@ const FREE = {
 };
 
 const SNOW_ORDER = ['neve', 'dourada', 'colorida', 'estrelas', 'coracoes'];
-const BASE_ORDER = ['madeira', 'vermelho', 'dourado', 'prata', 'azul'];
+const BASE_ORDER = ['madeira', 'vermelho', 'roxo', 'rosa', 'dourado', 'prata', 'azul'];
 
 const $ = (s) => document.querySelector(s);
 
@@ -59,12 +59,23 @@ const state = {
 
 // parâmetros vindos de um link compartilhado
 if (['advento', 'freestyle'].includes(params.get('modo'))) state.mode = params.get('modo');
-if (SCENES[params.get('globo')] && !SCENES[params.get('globo')].hidden) state.model = params.get('globo');
+if (SCENES[params.get('globo')]) state.model = params.get('globo');
 if (SNOW_TYPES[params.get('neve')] && !SNOW_TYPES[params.get('neve')].hidden) state.snow = params.get('neve');
 if (BASES[params.get('base')]) state.base = params.get('base');
 
+// globos do Advento: cada um entra no Freestyle no seu dia
+const DAY_OF_SCENE = Object.fromEntries(Object.entries(DAYS).map(([d, v]) => [v.scene, Number(d)]));
+const released = new Set(releasedDays(advent).map((d) => DAYS[d].scene));
+
 const canUse = {
-  model: (id) => unlocked || FREE.models.includes(id),
+  model: (id) => {
+    if (!SCENES[id]) return false;
+    if (SCENES[id].advent) {
+      // no navegador, só o globo do dia; instalado, todos os já liberados
+      return released.has(id) && (unlocked || DAY_OF_SCENE[id] === advent.today);
+    }
+    return unlocked || FREE.models.includes(id);
+  },
   snow: (id) => unlocked || FREE.snow.includes(id),
   base: (id) => unlocked || FREE.base.includes(id),
   day: (d) => d <= advent.today && (unlocked || d === advent.today),
@@ -129,29 +140,40 @@ document.querySelectorAll('.modes button').forEach((b) => {
 
 const KEY_ICON = '<span class="lock" aria-hidden="true"><svg width="11" height="11"><use href="#i-key"/></svg></span>';
 
+function renderCandles(d) {
+  const box = $('#adventCandles');
+  const w = d ? weekOf(d) : -1;
+  // 3 roxas, a rosa (3ª semana) e a branca de Cristo
+  const colors = ['#6a3d9a', '#6a3d9a', '#e58ab4', '#6a3d9a'];
+  const order = [0, 1, 2, 3];
+  box.innerHTML = order.map((i) => `<i style="--candle:${colors[i]}" class="${i <= w ? 'lit' : ''}"></i>`).join('')
+    + `<i class="christ${w >= 4 ? ' lit' : ''}"></i>`;
+}
+
 function renderAdventCard(flip = false) {
   const card = $('#adventCard');
   const d = state.viewDay;
+  renderCandles(d);
   if (!d) {
     $('#adventDay').textContent = advent.daysToAdvent;
     $('#adventMonth').textContent = advent.daysToAdvent === 1 ? 'dia' : 'dias';
     $('#adventMeta').textContent = 'Para o Advento começar';
     $('#adventTitle').textContent = 'O Advento está chegando';
-    $('#adventText').textContent = 'O calendário abre em 1º de dezembro, com uma mensagem nova e um globo diferente a cada dia até o Natal.';
+    $('#adventText').textContent = 'Preparai o caminho: a cada dia de dezembro, um versículo e um globo novo até o Natal.';
+    $('#adventRef').textContent = '';
+    $('#btnRead').hidden = true;
   } else {
-    const msg = MESSAGES[d];
+    const day = DAYS[d];
+    const wk = WEEKS[weekOf(d)];
     $('#adventDay').textContent = d;
     $('#adventMonth').textContent = 'dez';
-    let meta;
-    if (d === 25) meta = 'Hoje é Natal';
-    else {
-      const left = 25 - d;
-      meta = `Faltam ${left} ${left === 1 ? 'dia' : 'dias'} para o Natal`;
-    }
+    let meta = d === 25 ? 'Natal · vela de Cristo' : wk.week;
     if (d !== advent.today) meta = `Relendo o dia ${d}`;
     $('#adventMeta').textContent = meta;
-    $('#adventTitle').textContent = msg.title;
-    $('#adventText').textContent = msg.text;
+    $('#adventTitle').textContent = day.title;
+    $('#adventText').textContent = day.verse;
+    $('#adventRef').textContent = day.ref;
+    $('#btnRead').hidden = false;
     const seen = store.get('opened', []);
     if (!seen.includes(d)) store.set('opened', [...seen, d]);
   }
@@ -161,9 +183,28 @@ function renderAdventCard(flip = false) {
     card.classList.add('flip');
   }
   $('#btnCalendarLabel').textContent = d && d !== advent.today && advent.today
-    ? 'Voltar para hoje'
-    : 'Abrir o calendário';
+    ? 'Voltar a hoje'
+    : 'Calendário';
 }
+
+function openReading(d = state.viewDay) {
+  if (!d) return;
+  const day = DAYS[d];
+  const wk = WEEKS[weekOf(d)];
+  $('#readKicker').textContent = d === 25
+    ? '25 de dezembro · Vela de Cristo'
+    : `${d} de dezembro · ${wk.week}`;
+  $('#readTitle').textContent = day.title;
+  $('#readVerse').textContent = `“${day.verse}”`;
+  $('#readRef').textContent = day.ref;
+  $('#readReflection').textContent = day.reflection;
+  $('#readPractice').textContent = day.practice;
+  $('#dlgReading').showModal();
+  $('#dlgReading .sheet-body').scrollTop = 0;
+}
+
+$('#btnRead').addEventListener('click', () => openReading());
+$('#adventCard').addEventListener('click', () => openReading());
 
 $('#btnCalendar').addEventListener('click', () => {
   if (state.viewDay && advent.today && state.viewDay !== advent.today) {
@@ -255,6 +296,14 @@ function pick(group, id) {
   });
 }
 
+function chooseModel(id) {
+  state.model = id;
+  store.set('model', id);
+  pick($('#modelChips'), id);
+  pick($('#adventChips'), id);
+  applyGlobe({ kick: true });
+}
+
 function makeItem({ cls, id, locked, label, pressed, onPick }) {
   const b = document.createElement('button');
   b.className = cls + (locked ? ' locked' : '');
@@ -270,6 +319,7 @@ let freestyleBuilt = false;
 function renderFreestyle() {
   if (freestyleBuilt) {
     pick($('#modelChips'), state.model);
+    pick($('#adventChips'), state.model);
     pick($('#snowChips'), state.snow);
     pick($('#baseChips'), state.base);
     return;
@@ -288,16 +338,53 @@ function renderFreestyle() {
       pressed: id === state.model,
       onPick: () => {
         if (locked) return openInstall(`Baixe o app para liberar o globo "${s.name}" e todos os outros.`);
-        state.model = id;
-        store.set('model', id);
-        pick(models, id);
-        applyGlobe({ kick: true });
+        chooseModel(id);
       },
     });
     b.appendChild(thumbCanvas(id, 58));
     b.insertAdjacentHTML('beforeend', `<span>${s.name}</span>${locked ? KEY_ICON : ''}`);
     models.appendChild(b);
   }
+
+  // globos do Advento, liberados um por dia
+  const adventRow = $('#adventChips');
+  const days = releasedDays(advent);
+  for (const d of days) {
+    const id = DAYS[d].scene;
+    const s = SCENES[id];
+    const locked = !canUse.model(id);
+    const b = makeItem({
+      cls: 'thumb',
+      id,
+      locked,
+      label: `${s.name}, dia ${d}`,
+      pressed: id === state.model,
+      onPick: () => {
+        if (locked) return openInstall(`Baixe o app para guardar o globo "${s.name}" e todos os do Advento no Freestyle.`);
+        chooseModel(id);
+      },
+    });
+    b.appendChild(thumbCanvas(id, 58));
+    b.insertAdjacentHTML('beforeend', `<span class="day-pill">${d}</span><span>${s.name}</span>${locked ? KEY_ICON : ''}`);
+    adventRow.appendChild(b);
+  }
+  // os próximos aparecem fechados, como janelinhas
+  const nextDays = [];
+  for (let d = (days[days.length - 1] || 0) + 1; d <= 25 && nextDays.length < 3; d++) nextDays.push(d);
+  for (const d of nextDays) {
+    const b = document.createElement('button');
+    b.className = 'thumb soon';
+    b.setAttribute('aria-label', `Globo do dia ${d}, ainda fechado`);
+    b.innerHTML = `<span class="soon-disc">${d}</span><span>em breve</span>`;
+    b.addEventListener('click', () => {
+      const n = d - advent.today;
+      toast(n > 0 ? `Esse globo chega em ${n} ${n === 1 ? 'dia' : 'dias'}.` : 'Esse globo chega no Advento.');
+    });
+    adventRow.appendChild(b);
+  }
+  $('#adventRowNote').textContent = days.length
+    ? `${days.length} de 25`
+    : 'a partir de 1º de dezembro';
 
   const snows = $('#snowChips');
   for (const id of SNOW_ORDER) {

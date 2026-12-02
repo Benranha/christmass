@@ -784,6 +784,177 @@ dialog::backdrop { background: rgba(29, 42, 38, 0.55); }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+
+/* ---------- versículo e velas no selo ---------- */
+
+.postage { cursor: pointer; }
+.postage-meta { display: flex; align-items: center; gap: 8px; }
+.candles { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+.candles i {
+  position: relative;
+  display: block;
+  width: 5px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--candle, #6a3d9a);
+  opacity: 0.35;
+}
+.candles i.lit { opacity: 1; }
+.candles i.lit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 4px;
+  height: 6px;
+  margin-left: -2px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: #f5a623;
+  box-shadow: 0 0 5px 1px rgba(245, 166, 35, 0.7);
+}
+.candles i.christ { height: 14px; background: #fffaf0; outline: 1px solid rgba(29,42,38,.35); }
+.verse {
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.verse::before { content: "“"; }
+.verse::after { content: "”"; }
+.verse-ref {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.actions .ink-btn { margin-top: 12px; padding-left: 10px; padding-right: 10px; }
+
+/* ---------- folha de leitura ---------- */
+
+.reading { text-align: left; }
+.reading-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pine);
+  text-align: center;
+}
+.reading h2 { text-align: center; }
+.reading-verse {
+  margin: 14px 0 18px;
+  padding: 16px 16px 14px 18px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--red);
+  box-shadow: var(--shadow);
+}
+.reading-verse p {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.18rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.reading-verse cite {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+.reading h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.05rem;
+  color: var(--pine);
+  margin: 0 0 6px;
+}
+.reading-text { margin: 0 0 16px; line-height: 1.5; font-size: 1rem; }
+.reading-practice {
+  position: relative;
+  padding: 14px 14px 12px;
+  border: 2px dashed var(--pine);
+  background: rgba(30, 90, 62, 0.06);
+}
+.reading-practice span {
+  position: absolute;
+  top: -11px;
+  left: 12px;
+  padding: 1px 8px;
+  background: var(--pine);
+  color: var(--card);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.reading-practice p { margin: 0; line-height: 1.45; }
+.reading-source {
+  margin: 14px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.reading .text-btn { margin-top: 6px; }
+
+/* ---------- globos do Advento no Freestyle ---------- */
+
+.row-label small {
+  order: 3;
+  font-family: var(--body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.style-row { align-items: center; }
+.style-row > .chips { flex: none; }
+.row-divider {
+  flex: none;
+  width: 0;
+  height: 40px;
+  border-left: 1.5px dotted rgba(29, 42, 38, 0.4);
+}
+
+.thumb .day-pill {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  z-index: 2;
+  padding: 0 5px;
+  background: var(--red);
+  color: var(--card);
+  font-size: 0.62rem;
+  font-weight: 800;
+  border: 1.5px solid var(--ink);
+}
+.thumb.soon canvas { display: none; }
+.thumb.soon .soon-disc {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px dashed rgba(29, 42, 38, 0.5);
+  background: var(--kraft);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: rgba(29, 42, 38, 0.6);
+}
+.thumb.soon { color: var(--ink-soft); }
+
 /* ---------- telas estreitas e baixas ---------- */
 
 @media (max-width: 400px) {
@@ -802,11 +973,25 @@ dialog::backdrop { background: rgba(29, 42, 38, 0.55); }
   .postage p { font-size: 0.85rem; line-height: 1.35; }
   .postage h2 { font-size: 1.1rem; margin: 2px 0 3px; }
   .postage-meta { font-size: 0.62rem; }
+  .verse { -webkit-line-clamp: 2; }
   .gift-tag span { display: none; }
   .gift-tag { padding: 9px 9px 9px 20px; }
   .ink-btn { padding: 10px 14px; margin-top: 10px; }
-  .thumb canvas { width: 50px; height: 50px; }
-  .thumb { width: 62px; }
+  .thumb canvas, .thumb.soon .soon-disc { width: 44px; height: 44px; }
+  .thumb { width: 54px; font-size: 0.62rem; }
+  .thumb > span:not(.day-pill):not(.lock):not(.soon-disc) {
+    display: block;
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chips { gap: 8px; }
+  .chips.scroll { padding-top: 2px; padding-bottom: 4px; }
+  .tag { padding: 5px 10px 5px 16px; font-size: 0.8rem; }
+  .swatch-btn { width: 50px; font-size: 0.62rem; }
+  .swatch-btn .disc { width: 26px; height: 26px; }
+  .row-divider { height: 32px; }
   .row-label { margin: 6px 2px 4px; }
 }
 

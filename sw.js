@@ -1,5 +1,5 @@
 // Service worker: guarda o app no aparelho para funcionar sem internet.
-const CACHE = 'globo-de-neve-v2';
+const CACHE = 'globo-de-neve-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/globe.js',
   './js/scenes.js',
   './js/advent.js',
+  './js/advent-scenes.js',
   './js/vendor/qrcode.mjs',
   './fonts/caprasimo.woff2',
   './fonts/bricolage-400.woff2',

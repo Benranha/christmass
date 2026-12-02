@@ -74,25 +74,33 @@
             <span id="adventMonth" class="postage-month">dez</span>
           </div>
           <div class="postage-body">
-            <div class="postage-meta" id="adventMeta"></div>
+            <div class="postage-meta"><span class="candles" id="adventCandles" aria-hidden="true"></span><span id="adventMeta"></span></div>
             <h2 id="adventTitle"></h2>
-            <p id="adventText"></p>
+            <p id="adventText" class="verse"></p>
+            <cite id="adventRef" class="verse-ref"></cite>
           </div>
         </div>
       </article>
-      <button id="btnCalendar" class="ink-btn">
-        <span id="btnCalendarLabel">Abrir o calendário</span>
-        <svg width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg>
-      </button>
+      <div class="actions">
+        <button id="btnRead" class="ink-btn ink-btn--red">Ler o dia</button>
+        <button id="btnCalendar" class="ink-btn">
+          <span id="btnCalendarLabel">Calendário</span>
+          <svg width="20" height="20" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </button>
+      </div>
     </section>
 
     <section id="panelFree" class="panel" hidden>
-      <div class="row-label"><span>Nº 1</span> Globo</div>
+      <div class="row-label"><span>Nº 1</span> Advento <small id="adventRowNote"></small></div>
+      <div class="chips scroll" id="adventChips"></div>
+      <div class="row-label"><span>Nº 2</span> Inverno</div>
       <div class="chips scroll" id="modelChips"></div>
-      <div class="row-label"><span>Nº 2</span> Neve</div>
-      <div class="chips scroll" id="snowChips"></div>
-      <div class="row-label"><span>Nº 3</span> Base</div>
-      <div class="chips scroll" id="baseChips"></div>
+      <div class="row-label"><span>Nº 3</span> Neve e base</div>
+      <div class="chips scroll style-row">
+        <div class="chips" id="snowChips"></div>
+        <span class="row-divider" aria-hidden="true"></span>
+        <div class="chips" id="baseChips"></div>
+      </div>
     </section>
   </div>
 
@@ -126,6 +134,26 @@
         <svg width="20" height="20" aria-hidden="true"><use href="#i-share"/></svg>
       </button>
       <button id="btnCopy" class="ink-btn">Copiar link</button>
+      <button class="text-btn" data-close>Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Leitura do dia -->
+  <dialog id="dlgReading" class="sheet">
+    <div class="sheet-body reading">
+      <div class="reading-kicker" id="readKicker"></div>
+      <h2 id="readTitle"></h2>
+      <blockquote class="reading-verse">
+        <p id="readVerse"></p>
+        <cite id="readRef"></cite>
+      </blockquote>
+      <h3>O que isso tem a ver com o Natal</h3>
+      <p id="readReflection" class="reading-text"></p>
+      <div class="reading-practice">
+        <span>Para hoje</span>
+        <p id="readPractice"></p>
+      </div>
+      <p class="reading-source">Versículos: Bíblia de João Ferreira de Almeida, com a ortografia atualizada.</p>
       <button class="text-btn" data-close>Fechar</button>
     </div>
   </dialog>
