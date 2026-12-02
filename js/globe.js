@@ -56,6 +56,7 @@ export class SnowGlobe {
     window.addEventListener('resize', () => this._resize());
     this._bindPointer();
     this._onMotion = this._onMotion.bind(this);
+    this._onOrient = this._onOrient.bind(this);
     this._last = performance.now();
     this._loop = this._loop.bind(this);
     requestAnimationFrame(this._loop);
@@ -288,6 +289,38 @@ export class SnowGlobe {
     if (this.motionEnabled) return;
     this.motionEnabled = true;
     window.addEventListener('devicemotion', this._onMotion);
+    window.addEventListener('deviceorientation', this._onOrient);
+  }
+
+  /**
+   * Gravidade a partir da inclinação (beta e gamma, em graus).
+   * Essa convenção é a mesma no iPhone e no Android, ao contrário do sinal
+   * do acelerômetro, que muda entre aparelhos.
+   * Celular em pé: beta = 90. Lado direito para baixo: gamma > 0.
+   */
+  _onOrient(e) {
+    if (e.beta == null || e.gamma == null) return;
+    this._orientActive = true;
+    const b = (e.beta * Math.PI) / 180;
+    const g = (e.gamma * Math.PI) / 180;
+    this._setScreenGravity(Math.sin(g) * Math.cos(b), Math.sin(b));
+  }
+
+  /** Recebe a gravidade na tela em retrato (y para baixo, comprimento até 1). */
+  _setScreenGravity(sx, sy) {
+    // se a tela girou (paisagem), gira o vetor junto
+    const so = screen.orientation;
+    const deg = so && typeof so.angle === 'number' ? so.angle : (window.orientation || 0);
+    const r = (deg * Math.PI) / 180;
+    const c = Math.cos(r);
+    const sn = Math.sin(r);
+    const rx = sx * c - sy * sn;
+    const ry = sx * sn + sy * c;
+    const len = Math.hypot(rx, ry);
+    const m = Math.min(len, 1);
+    const h = len || 1;
+    this._gTarget.x = (rx / h) * m;
+    this._gTarget.y = (ry / h) * m;
   }
 
   _onMotion(e) {
@@ -327,6 +360,8 @@ export class SnowGlobe {
    * as primeiras leituras com o celular em pé calibram isso.
    */
   _readGravity(a) {
+    // só usado se o aparelho não mandar a inclinação (deviceorientation)
+    if (this._orientActive) return;
     let sx = -a.x;
     let sy = a.y;
     if (!this._calibrated) {
@@ -336,22 +371,9 @@ export class SnowGlobe {
         this._calibrated = true;
       }
     }
-    sx *= this._sign;
-    sy *= this._sign;
-    // se a tela girou (paisagem), gira o vetor junto
-    const so = screen.orientation;
-    const deg = so && typeof so.angle === 'number' ? so.angle : (window.orientation || 0);
-    const r = (deg * Math.PI) / 180;
-    const c = Math.cos(r);
-    const sn = Math.sin(r);
-    const rx = sx * c - sy * sn;
-    const ry = sx * sn + sy * c;
-    const len = Math.hypot(rx, ry);
-    const m = Math.min(len / 9.81, 1);
-    const h = len || 1;
-    this._gTarget.x = (rx / h) * m;
-    this._gTarget.y = (ry / h) * m;
+    this._setScreenGravity((sx * this._sign) / 9.81, (sy * this._sign) / 9.81);
   }
+
 
   /* ---------- desenho ---------- */
 

@@ -602,7 +602,12 @@ const needsPermission = isIOS && typeof DeviceMotionEvent !== 'undefined' && typ
 
 async function requestMotion() {
   try {
-    const res = await DeviceMotionEvent.requestPermission();
+    // o iPhone pede as duas permissões: movimento (chacoalhar) e orientação (inclinar)
+    const asks = [DeviceMotionEvent.requestPermission()];
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      asks.push(DeviceOrientationEvent.requestPermission().catch(() => 'denied'));
+    }
+    const [res] = await Promise.all(asks);
     if (res === 'granted') {
       globe.enableMotion();
       $('#btnMotion').hidden = true;
