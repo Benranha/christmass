@@ -1,5 +1,7 @@
 # ❄️ Globo de Neve
 
+**No ar:** https://globo-de-neve-app.vercel.app
+
 App web (PWA) de globo de neve: balance o celular e a neve rodopia. O boneco, a árvore e os outros cenários balançam como se estivessem presos numa mola.
 
 ## Modos
@@ -45,7 +47,12 @@ E abra `http://localhost:8080`. Para testar um dia específico do Advento, use `
 
 ## Publicar
 
-É um site estático: funciona em GitHub Pages, Vercel, Netlify ou Cloudflare Pages, desde que seja servido por HTTPS.
+O projeto `globo-de-neve-app` no Vercel está ligado a este repositório:
+
+- todo push na `main` publica em https://globo-de-neve-app.vercel.app
+- cada pull request ganha um link de prévia próprio
+
+Não tem build: o Vercel serve os arquivos como estão.
 
 ## Estrutura
 
