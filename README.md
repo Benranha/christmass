@@ -29,6 +29,9 @@ O botão no canto superior esquerdo abre um **QR code** para outra pessoa escane
 
 ## Movimento
 
+- **Balançar** agita a neve, e o cenário balança como boneco de mola.
+- **Inclinar** muda a gravidade: deitado de lado, a neve escorrega para a lateral do vidro; de cabeça para baixo, cai para o "teto" do globo. Deitado na mesa, ela fica quase flutuando.
+- No app instalado a tela fica travada em pé, para a inclinação funcionar mesmo com a rotação automática ligada.
 - **Android**: o sensor liga sozinho.
 - **iPhone**: o iOS exige um toque em **"Ativar o balanço do celular"** para liberar o sensor.
 - **Computador**: clique ou arraste o globo.
@@ -54,6 +57,13 @@ O projeto `globo-de-neve-app` no Vercel está ligado a este repositório:
 
 Não tem build: o Vercel serve os arquivos como estão.
 
+## Identidade visual
+
+Cartão de Natal impresso: papel creme com grão, tinta vermelha (`#c4362b`) e verde-pinheiro (`#1e5a3e`), contornos de tinta com sombra "carimbada", sem brilho nem vidro fosco.
+
+- Fontes: **Caprasimo** (títulos) e **Bricolage Grotesque** (texto), guardadas em `fonts/` para funcionar offline (licença OFL).
+- Formatos próprios: mensagem do dia como selo de correio picotado, botão de baixar como etiqueta de presente, botão de compartilhar como bola de árvore, calendário de papel com janelinhas que mostram o globo de cada dia, folhas com borda recortada.
+
 ## Estrutura
 
 ```
@@ -66,5 +76,6 @@ js/globe.js           física da neve, balanço, vidro e base
 js/scenes.js          desenho dos globos
 js/advent.js          mensagens do Advento e o globo de cada dia
 js/vendor/qrcode.mjs  gerador de QR code (MIT, Kazuhiko Arase)
+fonts/                fontes (Caprasimo e Bricolage Grotesque, OFL)
 icons/                ícones do app
 ```

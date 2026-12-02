@@ -37,6 +37,12 @@ export class SnowGlobe {
     this.off = { x: 0, y: 0, vx: 0, vy: 0 };
     this.energy = 0.7;
     this.t = 0;
+    // gravidade na tela: (0, 1) = para baixo
+    this.grav = { x: 0, y: 1 };
+    this._gTarget = { x: 0, y: 1 };
+    this._sign = 1;
+    this._calib = [];
+    this._calibrated = false;
     this.count = count;
     this.particles = [];
     this.onShake = null;
@@ -88,6 +94,8 @@ export class SnowGlobe {
         rot: Math.random() * TAU,
         vr: (Math.random() - 0.5) * 6,
         settled: false,
+        contact: null,
+        layer: Math.random() * Math.random() * 0.07,
         color: '#fff',
         shape: 'dot',
       });
@@ -106,13 +114,20 @@ export class SnowGlobe {
   /** Agita a neve. (jx, jy) = direção para onde a neve é empurrada; mag ≈ 0..2 */
   shake(jx, jy, mag, silent = false) {
     mag = Math.max(0, Math.min(2, mag));
+    const g = this.grav;
+    const gm = Math.hypot(g.x, g.y) || 1;
+    // "para cima" é sempre o contrário da gravidade atual
+    const ux = -g.x / gm;
+    const uy = -g.y / gm;
     for (const p of this.particles) {
       const k = mag * (0.5 + Math.random() * 0.9);
       if (p.settled) {
         if (mag < 0.12) continue;
         p.settled = false;
-        p.vy = -(0.3 + Math.random() * 1.1) * mag;
-        p.vx = (Math.random() - 0.5) * mag * 0.9 + jx * k * 0.4;
+        const up = (0.3 + Math.random() * 1.1) * mag;
+        const side = (Math.random() - 0.5) * mag * 0.9;
+        p.vx = ux * up - uy * side + jx * k * 0.4;
+        p.vy = uy * up + ux * side + jy * k * 0.4;
       } else {
         p.vx += jx * k * 0.9 + (Math.random() - 0.5) * mag * 0.5;
         p.vy += jy * k * 0.9 + (Math.random() - 0.5) * mag * 0.5;
@@ -125,20 +140,50 @@ export class SnowGlobe {
     if (this.onShake && !silent) this.onShake(mag);
   }
 
+  /** A neve pode descansar aqui? Só se a gravidade empurra contra a superfície. */
+  _restOk(p, gx, gy, gm) {
+    if (gm < 0.2) return false;
+    if (p.contact === 'ground') return gy / gm > 0.6;
+    const d = Math.hypot(p.x, p.y) || 1;
+    return (gx * p.x + gy * p.y) / (d * gm) > 0.8;
+  }
+
   _update(dt) {
     const e = this.energy;
     const t = this.t;
+
+    // gravidade suavizada, vinda da posição do celular
+    const g = this.grav;
+    const gt = this._gTarget;
+    const prevAng = Math.atan2(g.x, g.y);
+    const kk = 1 - Math.exp(-dt * 8);
+    g.x += (gt.x - g.x) * kk;
+    g.y += (gt.y - g.y) * kk;
+    const gm = Math.hypot(g.x, g.y);
+    let dAng = Math.atan2(g.x, g.y) - prevAng;
+    if (dAng > Math.PI) dAng -= TAU;
+    if (dAng < -Math.PI) dAng += TAU;
+    this.wob.v -= dAng * 5 * Math.min(gm, 1);
+
     for (const p of this.particles) {
-      if (p.settled) continue;
+      if (p.settled) {
+        if (this._restOk(p, g.x, g.y, gm)) continue;
+        p.settled = false;
+        p.vx = (Math.random() - 0.5) * 0.03;
+        p.vy = (Math.random() - 0.5) * 0.03;
+      }
       const swx = Math.sin(p.y * 5 + t * 1.7 + p.phase) * e * 0.9;
       const swy = Math.cos(p.x * 5 - t * 1.3 + p.phase) * e * 0.7;
-      p.vx += (swx - p.vx * 2.2) * dt;
-      p.vy += (0.22 * p.fall + swy - p.vy * 2.2) * dt;
+      p.vx += (0.22 * p.fall * g.x + swx - p.vx * 2.2) * dt;
+      p.vy += (0.22 * p.fall * g.y + swy - p.vy * 2.2) * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.rot += p.vr * dt * (0.3 + Math.hypot(p.vx, p.vy) * 4);
+      const slow = Math.hypot(p.vx, p.vy) < 0.3 && e < 0.35;
+
+      // parede de vidro
       const d = Math.hypot(p.x, p.y);
-      const lim = 0.95;
+      const lim = 0.955 - p.layer;
       if (d > lim) {
         const nx = p.x / d;
         const ny = p.y / d;
@@ -149,17 +194,27 @@ export class SnowGlobe {
           p.vx -= 1.5 * vn * nx;
           p.vy -= 1.5 * vn * ny;
         }
-      }
-      const gy = groundY(p.x) - p.size * 0.6;
-      if (p.y > gy) {
-        p.y = gy;
-        if (Math.abs(p.vy) < 0.35 && e < 0.35) {
+        p.contact = 'wall';
+        if (slow && this._restOk(p, g.x, g.y, gm)) {
           p.settled = true;
           p.vx = 0;
           p.vy = 0;
-        } else {
-          p.vy = -Math.abs(p.vy) * 0.25;
-          p.vx *= 0.7;
+          continue;
+        }
+      }
+
+      // chão de neve
+      const gy = groundY(p.x) - p.size * 0.6 - p.layer * 0.5;
+      if (p.y > gy) {
+        p.y = gy;
+        p.contact = 'ground';
+        if (slow && this._restOk(p, g.x, g.y, gm)) {
+          p.settled = true;
+          p.vx = 0;
+          p.vy = 0;
+        } else if (p.vy > 0) {
+          p.vy = -p.vy * 0.25;
+          p.vx *= 0.85;
         }
       }
     }
@@ -220,6 +275,12 @@ export class SnowGlobe {
     c.addEventListener('pointercancel', () => { this._drag = null; });
   }
 
+  /** Define a gravidade manualmente (x, y na tela; comprimento até 1). */
+  setGravity(x, y) {
+    this._gTarget.x = x;
+    this._gTarget.y = y;
+  }
+
   enableMotion() {
     if (this.motionEnabled) return;
     this.motionEnabled = true;
@@ -227,6 +288,10 @@ export class SnowGlobe {
   }
 
   _onMotion(e) {
+    const ag = e.accelerationIncludingGravity;
+    if (ag && ag.x != null) this._readGravity(ag);
+
+    // detecção de chacoalhada (aceleração sem a gravidade)
     let lx;
     let ly;
     let lz;
@@ -234,14 +299,13 @@ export class SnowGlobe {
     if (a && a.x != null) {
       lx = a.x; ly = a.y; lz = a.z || 0;
     } else {
-      const g = e.accelerationIncludingGravity;
-      if (!g || g.x == null) return;
-      if (!this._grav) this._grav = { x: g.x, y: g.y, z: g.z || 0 };
-      const gr = this._grav;
-      gr.x = gr.x * 0.85 + g.x * 0.15;
-      gr.y = gr.y * 0.85 + g.y * 0.15;
-      gr.z = gr.z * 0.85 + (g.z || 0) * 0.15;
-      lx = g.x - gr.x; ly = g.y - gr.y; lz = (g.z || 0) - gr.z;
+      if (!ag || ag.x == null) return;
+      if (!this._lp) this._lp = { x: ag.x, y: ag.y, z: ag.z || 0 };
+      const gr = this._lp;
+      gr.x = gr.x * 0.85 + ag.x * 0.15;
+      gr.y = gr.y * 0.85 + ag.y * 0.15;
+      gr.z = gr.z * 0.85 + (ag.z || 0) * 0.15;
+      lx = ag.x - gr.x; ly = ag.y - gr.y; lz = (ag.z || 0) - gr.z;
     }
     const mag = Math.hypot(lx, ly, lz);
     const now = performance.now();
@@ -251,6 +315,39 @@ export class SnowGlobe {
       const h = Math.hypot(lx, ly) || 1;
       this.shake(-lx / h, ly / h, s);
     }
+  }
+
+  /**
+   * Converte a gravidade medida pelo celular em "para baixo" na tela.
+   * Pela especificação, accelerationIncludingGravity aponta para cima
+   * (celular em pé: y ≈ +9,8). Alguns aparelhos invertem o sinal, então
+   * as primeiras leituras com o celular em pé calibram isso.
+   */
+  _readGravity(a) {
+    let sx = -a.x;
+    let sy = a.y;
+    if (!this._calibrated) {
+      if (Math.abs(a.y) > 6) this._calib.push(sy > 0 ? 1 : -1);
+      if (this._calib.length >= 8) {
+        this._sign = this._calib.reduce((s, v) => s + v, 0) >= 0 ? 1 : -1;
+        this._calibrated = true;
+      }
+    }
+    sx *= this._sign;
+    sy *= this._sign;
+    // se a tela girou (paisagem), gira o vetor junto
+    const so = screen.orientation;
+    const deg = so && typeof so.angle === 'number' ? so.angle : (window.orientation || 0);
+    const r = (deg * Math.PI) / 180;
+    const c = Math.cos(r);
+    const sn = Math.sin(r);
+    const rx = sx * c - sy * sn;
+    const ry = sx * sn + sy * c;
+    const len = Math.hypot(rx, ry);
+    const m = Math.min(len / 9.81, 1);
+    const h = len || 1;
+    this._gTarget.x = (rx / h) * m;
+    this._gTarget.y = (ry / h) * m;
   }
 
   /* ---------- desenho ---------- */
@@ -288,19 +385,23 @@ export class SnowGlobe {
     // aura e sombra
     ctx.save();
     ctx.scale(R, R);
-    const aura = ctx.createRadialGradient(0, 0, 0.6, 0, 0, 1.6);
-    aura.addColorStop(0, this.special ? 'rgba(255,215,120,0.28)' : 'rgba(170,200,255,0.16)');
-    aura.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = aura;
-    ctx.fillRect(-1.7, -1.7, 3.4, 3.4);
-    const sh = ctx.createRadialGradient(0, 1.3, 0, 0, 1.3, 1);
-    sh.addColorStop(0, 'rgba(0,0,0,0.5)');
-    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    if (this.special) {
+      const aura = ctx.createRadialGradient(0, 0, 0.7, 0, 0, 1.55);
+      aura.addColorStop(0, 'rgba(217,164,65,0.45)');
+      aura.addColorStop(1, 'rgba(217,164,65,0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(-1.7, -1.7, 3.4, 3.4);
+    }
+    // sombra no papel, levemente deslocada como luz de janela
+    const sh = ctx.createRadialGradient(0.12, 1.27, 0, 0.12, 1.27, 1);
+    sh.addColorStop(0, 'rgba(70,35,15,0.42)');
+    sh.addColorStop(0.6, 'rgba(70,35,15,0.12)');
+    sh.addColorStop(1, 'rgba(70,35,15,0)');
     ctx.save();
-    ctx.scale(1, 0.1);
+    ctx.scale(1, 0.12);
     ctx.fillStyle = sh;
     ctx.beginPath();
-    ctx.arc(0, 13, 1, 0, TAU);
+    ctx.arc(0.12, 1.27 / 0.12, 1.05, 0, TAU);
     ctx.fill();
     ctx.restore();
 
@@ -356,7 +457,7 @@ export class SnowGlobe {
       ctx.fillStyle = b.text;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `700 ${Math.round(R * 0.078)}px Georgia, "Times New Roman", serif`;
+      ctx.font = `${Math.round(R * 0.075)}px Caprasimo, Georgia, serif`;
       ctx.fillText(this.plaque, 0, R * 0.988, R * 0.5);
     }
     ctx.restore();
@@ -529,4 +630,66 @@ export class SnowGlobe {
       ctx.stroke();
     }
   }
+}
+
+/* ---------- miniaturas dos globos ---------- */
+
+const THUMB_FLAKES = Array.from({ length: 26 }, (_, i) => ({
+  x: Math.sin(i * 12.9898) * 0.8,
+  y: -0.8 + ((i * 0.6180339) % 1) * 1.25,
+  s: 0.012 + (i % 3) * 0.006,
+}));
+
+/** Desenha um globo em miniatura (só o vidro com a cena) num canvas quadrado. */
+export function drawThumb(canvas, id, t = 1.3) {
+  const scene = SCENES[id];
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.translate(size / 2, size / 2);
+  ctx.scale(size / 2, size / 2);
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.97, 0, TAU);
+  ctx.clip();
+  const sky = ctx.createLinearGradient(0, -1, 0, 0.6);
+  sky.addColorStop(0, scene.sky[0]);
+  sky.addColorStop(1, scene.sky[1]);
+  ctx.fillStyle = sky;
+  ctx.fillRect(-1, -1, 2, 2);
+  // aproxima a cena para caber no círculo pequeno
+  ctx.save();
+  ctx.scale(1.28, 1.28);
+  ctx.translate(0, -0.14);
+  if (scene.back) scene.back(ctx, t);
+  ctx.fillStyle = '#f4f8ff';
+  ctx.beginPath();
+  ctx.moveTo(-1, groundY(-1));
+  for (let x = -1; x <= 1.001; x += 0.1) ctx.lineTo(x, groundY(x));
+  ctx.lineTo(1, 1.2);
+  ctx.lineTo(-1, 1.2);
+  ctx.closePath();
+  ctx.fill();
+  scene.draw(ctx, t);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath();
+  for (const f of THUMB_FLAKES) {
+    ctx.moveTo(f.x + f.s, f.y);
+    ctx.arc(f.x, f.y, f.s, 0, TAU);
+  }
+  ctx.fill();
+  ctx.restore();
+  // reflexo do vidro
+  ctx.save();
+  ctx.translate(size / 2, size / 2);
+  ctx.scale(size / 2, size / 2);
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 0.07;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.8, Math.PI * 1.12, Math.PI * 1.38);
+  ctx.stroke();
+  ctx.restore();
 }

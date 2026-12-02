@@ -1,4 +1,4 @@
-import { SnowGlobe, SNOW_TYPES, BASES } from './globe.js';
+import { SnowGlobe, SNOW_TYPES, BASES, drawThumb } from './globe.js';
 import { SCENES, FREESTYLE_ORDER } from './scenes.js';
 import { MESSAGES, adventGlobe, adventInfo, sceneForDay } from './advent.js';
 import qrcode from './vendor/qrcode.mjs';
@@ -127,21 +127,28 @@ document.querySelectorAll('.modes button').forEach((b) => {
 
 /* ---------- Advento ---------- */
 
+const KEY_ICON = '<span class="lock" aria-hidden="true"><svg width="11" height="11"><use href="#i-key"/></svg></span>';
+
 function renderAdventCard(flip = false) {
   const card = $('#adventCard');
   const d = state.viewDay;
   if (!d) {
-    $('#adventMeta').textContent = `Faltam ${advent.daysToAdvent} ${advent.daysToAdvent === 1 ? 'dia' : 'dias'}`;
+    $('#adventDay').textContent = advent.daysToAdvent;
+    $('#adventMonth').textContent = advent.daysToAdvent === 1 ? 'dia' : 'dias';
+    $('#adventMeta').textContent = 'Para o Advento começar';
     $('#adventTitle').textContent = 'O Advento está chegando';
     $('#adventText').textContent = 'O calendário abre em 1º de dezembro, com uma mensagem nova e um globo diferente a cada dia até o Natal.';
   } else {
     const msg = MESSAGES[d];
-    let meta = `${d} de dezembro`;
-    if (d < 25) {
+    $('#adventDay').textContent = d;
+    $('#adventMonth').textContent = 'dez';
+    let meta;
+    if (d === 25) meta = 'Hoje é Natal';
+    else {
       const left = 25 - d;
-      meta += ` · faltam ${left} ${left === 1 ? 'dia' : 'dias'} para o Natal`;
+      meta = `Faltam ${left} ${left === 1 ? 'dia' : 'dias'} para o Natal`;
     }
-    if (d !== advent.today) meta += ' · revendo';
+    if (d !== advent.today) meta = `Relendo o dia ${d}`;
     $('#adventMeta').textContent = meta;
     $('#adventTitle').textContent = msg.title;
     $('#adventText').textContent = msg.text;
@@ -153,7 +160,7 @@ function renderAdventCard(flip = false) {
     void card.offsetWidth;
     card.classList.add('flip');
   }
-  $('#btnCalendar').textContent = d && d !== advent.today && advent.today
+  $('#btnCalendarLabel').textContent = d && d !== advent.today && advent.today
     ? 'Voltar para hoje'
     : 'Abrir o calendário';
 }
@@ -172,38 +179,51 @@ function openDay(d) {
   applyGlobe({ kick: true });
 }
 
+function thumbCanvas(sceneId, px) {
+  const c = document.createElement('canvas');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(px * dpr);
+  c.height = Math.round(px * dpr);
+  drawThumb(c, sceneId);
+  return c;
+}
+
 function openCalendar() {
   const wrap = $('#doors');
   wrap.textContent = '';
   const seen = store.get('opened', []);
   if (advent.phase === 'espera') {
-    $('#calendarNote').textContent = `As portinhas começam a abrir em 1º de dezembro. Faltam ${advent.daysToAdvent} dias.`;
+    $('#calendarNote').textContent = `As janelinhas começam a abrir em 1º de dezembro. Faltam ${advent.daysToAdvent} dias.`;
   } else if (unlocked) {
-    $('#calendarNote').textContent = 'Toque numa portinha para abrir. Os dias que já passaram ficam guardados aqui.';
+    $('#calendarNote').textContent = 'Toque numa janelinha para abrir. Os dias que já passaram ficam guardados aqui.';
   } else {
-    $('#calendarNote').textContent = 'No navegador só abre a portinha de hoje. Baixe o app para rever os outros dias.';
+    $('#calendarNote').textContent = 'No navegador só abre a janelinha de hoje. Baixe o app para rever os outros dias.';
   }
   for (let d = 1; d <= 25; d++) {
     const b = document.createElement('button');
     b.className = 'door';
     const future = d > advent.today;
-    const scene = SCENES[sceneForDay(d)];
+    const open = !future && seen.includes(d) && canUse.day(d);
     if (d === 25) {
       b.classList.add('xmas');
-      b.innerHTML = `<span>🌟 25 · Natal</span><small>${future ? 'o globo especial' : 'Feliz Natal!'}</small>`;
+      b.innerHTML = `<svg width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg><span>25 de dezembro</span><small>${future ? 'globo especial' : 'Feliz Natal'}</small>`;
     } else {
-      b.innerHTML = `<span>${d}</span><small>${future ? '🎁' : scene.emoji}</small>`;
+      if (open) b.appendChild(thumbCanvas(sceneForDay(d), 56));
+      const n = document.createElement('span');
+      n.className = 'n';
+      n.textContent = d;
+      b.appendChild(n);
     }
     if (future) b.classList.add('future');
-    else if (!canUse.day(d)) b.classList.add('locked');
+    else if (!canUse.day(d)) b.insertAdjacentHTML('beforeend', KEY_ICON);
     if (d === advent.today) b.classList.add('today');
-    if (seen.includes(d) && !future) b.classList.add('opened');
+    if (open && d !== 25) b.classList.add('opened');
     if (d === state.viewDay) b.classList.add('viewing');
     b.setAttribute('aria-label', future ? `Dia ${d}, ainda fechado` : `Dia ${d}`);
     b.addEventListener('click', () => {
       if (future) {
         const n = advent.phase === 'espera' ? advent.daysToAdvent + d - 1 : d - advent.today;
-        toast(`Essa portinha abre em ${n} ${n === 1 ? 'dia' : 'dias'} 🤫`);
+        toast(`Essa janelinha abre em ${n} ${n === 1 ? 'dia' : 'dias'}. Sem espiar!`);
         return;
       }
       if (!canUse.day(d)) {
@@ -221,72 +241,105 @@ function openCalendar() {
 
 /* ---------- Freestyle ---------- */
 
-function chip({ pressed, locked, html, cls = '', label }) {
+const SNOW_DOT = {
+  neve: '#ffffff',
+  dourada: 'radial-gradient(circle at 35% 35%, #fff3c4, #d6a13f)',
+  colorida: 'conic-gradient(#c4362b 0 25%, #f2d28a 0 50%, #1e5a3e 0 75%, #4a7fd1 0)',
+  estrelas: '#fff3b0',
+  coracoes: '#e86a8f',
+};
+
+function pick(group, id) {
+  group.querySelectorAll('[data-id]').forEach((el) => {
+    el.setAttribute('aria-pressed', String(el.dataset.id === id));
+  });
+}
+
+function makeItem({ cls, id, locked, label, pressed, onPick }) {
   const b = document.createElement('button');
-  b.className = `chip ${cls}${locked ? ' locked' : ''}`;
+  b.className = cls + (locked ? ' locked' : '');
+  b.dataset.id = id;
   b.setAttribute('aria-pressed', String(pressed));
-  if (label) b.setAttribute('aria-label', label + (locked ? ' (bloqueado)' : ''));
-  b.innerHTML = html;
+  b.setAttribute('aria-label', label + (locked ? ' (bloqueado)' : ''));
+  b.addEventListener('click', onPick);
   return b;
 }
 
+let freestyleBuilt = false;
+
 function renderFreestyle() {
+  if (freestyleBuilt) {
+    pick($('#modelChips'), state.model);
+    pick($('#snowChips'), state.snow);
+    pick($('#baseChips'), state.base);
+    return;
+  }
+  freestyleBuilt = true;
+
   const models = $('#modelChips');
-  models.textContent = '';
   for (const id of FREESTYLE_ORDER) {
     const s = SCENES[id];
     const locked = !canUse.model(id);
-    const b = chip({
-      pressed: id === state.model,
+    const b = makeItem({
+      cls: 'thumb',
+      id,
       locked,
-      cls: 'model',
       label: s.name,
-      html: `<span class="em">${s.emoji}</span><span>${s.name}</span>`,
+      pressed: id === state.model,
+      onPick: () => {
+        if (locked) return openInstall(`Baixe o app para liberar o globo "${s.name}" e todos os outros.`);
+        state.model = id;
+        store.set('model', id);
+        pick(models, id);
+        applyGlobe({ kick: true });
+      },
     });
-    b.addEventListener('click', () => {
-      if (locked) return openInstall(`Baixe o app para liberar o globo "${s.name}" e todos os outros.`);
-      state.model = id;
-      store.set('model', id);
-      renderFreestyle();
-      applyGlobe({ kick: true });
-    });
+    b.appendChild(thumbCanvas(id, 58));
+    b.insertAdjacentHTML('beforeend', `<span>${s.name}</span>${locked ? KEY_ICON : ''}`);
     models.appendChild(b);
   }
 
   const snows = $('#snowChips');
-  snows.textContent = '';
   for (const id of SNOW_ORDER) {
     const s = SNOW_TYPES[id];
     const locked = !canUse.snow(id);
-    const b = chip({ pressed: id === state.snow, locked, label: s.name, html: `${s.emoji} ${s.name}` });
-    b.addEventListener('click', () => {
-      if (locked) return openInstall(`Baixe o app para liberar a neve "${s.name}".`);
-      state.snow = id;
-      store.set('snow', id);
-      renderFreestyle();
-      applyGlobe({ kick: true });
+    const b = makeItem({
+      cls: 'tag',
+      id,
+      locked,
+      label: `Neve ${s.name}`,
+      pressed: id === state.snow,
+      onPick: () => {
+        if (locked) return openInstall(`Baixe o app para liberar a neve "${s.name}".`);
+        state.snow = id;
+        store.set('snow', id);
+        pick(snows, id);
+        applyGlobe({ kick: true });
+      },
     });
+    b.innerHTML = `<span class="dot" style="background:${SNOW_DOT[id]}"></span>${s.name}${locked ? KEY_ICON : ''}`;
     snows.appendChild(b);
   }
 
   const bases = $('#baseChips');
-  bases.textContent = '';
   for (const id of BASE_ORDER) {
     const s = BASES[id];
     const locked = !canUse.base(id);
-    const b = chip({
-      pressed: id === state.base,
+    const b = makeItem({
+      cls: 'swatch-btn',
+      id,
       locked,
       label: `Base ${s.name}`,
-      html: `<span class="swatch" style="background:linear-gradient(135deg,${s.stops[1]},${s.stops[2]})"></span>${s.name}`,
+      pressed: id === state.base,
+      onPick: () => {
+        if (locked) return openInstall(`Baixe o app para liberar a base "${s.name}".`);
+        state.base = id;
+        store.set('base', id);
+        pick(bases, id);
+        applyGlobe();
+      },
     });
-    b.addEventListener('click', () => {
-      if (locked) return openInstall(`Baixe o app para liberar a base "${s.name}".`);
-      state.base = id;
-      store.set('base', id);
-      renderFreestyle();
-      applyGlobe();
-    });
+    b.innerHTML = `<span class="disc" style="background:linear-gradient(135deg,${s.stops[1]},${s.stops[2]} 60%,${s.stops[0]})"></span>${s.name}${locked ? KEY_ICON : ''}`;
     bases.appendChild(b);
   }
 }
@@ -304,7 +357,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   if ($('#dlgInstall').open) $('#dlgInstall').close();
-  toast('App instalado! Abra o Globo de Neve pela tela inicial para liberar tudo 🎉', 5000);
+  toast('Instalado! Abra o Globo de Neve pela tela inicial para liberar tudo.', 5000);
 });
 
 const IOS_SHARE_ICON = '<svg class="ios-share" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
@@ -314,8 +367,8 @@ function renderInstallAction() {
   box.textContent = '';
   if (deferredPrompt) {
     const b = document.createElement('button');
-    b.className = 'btn btn-primary';
-    b.textContent = '⬇ Baixar o app';
+    b.className = 'ink-btn ink-btn--red';
+    b.textContent = 'Baixar o app';
     b.addEventListener('click', async () => {
       const p = deferredPrompt;
       deferredPrompt = null;
@@ -396,7 +449,7 @@ function drawQR(text) {
   }
 }
 
-const shareText = 'Balança esse globo de neve comigo! ❄️ Uma mensagem por dia até o Natal.';
+const shareText = 'Balança esse globo de neve comigo! Uma mensagem por dia até o Natal.';
 
 $('#btnShare').addEventListener('click', () => {
   const url = appUrl();
@@ -424,7 +477,7 @@ $('#btnCopy').addEventListener('click', async () => {
     try { document.execCommand('copy'); } catch { /* ok */ }
     ta.remove();
   }
-  toast('Link copiado ✨');
+  toast('Link copiado');
 });
 
 /* ---------- dialogs ---------- */
@@ -449,6 +502,7 @@ function toast(msg, ms = 2600) {
 /* ---------- movimento e dicas ---------- */
 
 const hint = $('#hint');
+const HINT_MOTION = 'Balance para agitar. Incline e a neve escorrega junto.';
 let hintHidden = false;
 function hideHint() {
   if (hintHidden) return;
@@ -465,10 +519,10 @@ async function requestMotion() {
     if (res === 'granted') {
       globe.enableMotion();
       $('#btnMotion').hidden = true;
-      hint.textContent = 'Balance o celular para agitar a neve ✨';
+      hint.textContent = HINT_MOTION;
       hint.classList.remove('hide');
       hintHidden = false;
-      toast('Pronto! Agora é só balançar 📳');
+      toast('Pronto. Balance ou incline o celular.');
       store.set('motion', true);
     } else {
       $('#btnMotion').hidden = true;
@@ -487,19 +541,28 @@ if (needsPermission) {
   $('#globe').addEventListener('click', () => { if (!globe.motionEnabled && !$('#btnMotion').hidden) requestMotion(); });
 } else if (isTouch && 'DeviceMotionEvent' in window) {
   globe.enableMotion();
-  hint.textContent = 'Balance o celular para agitar a neve ✨';
+  hint.textContent = HINT_MOTION;
 } else {
-  hint.textContent = 'Clique ou arraste o globo para agitar a neve ✨';
+  hint.textContent = 'Clique ou arraste o globo para agitar a neve';
 }
 
 /* ---------- início ---------- */
 
+{
+  const now = new Date();
+  // a temporada de Natal vai até 6 de janeiro, então em janeiro ainda vale o ano anterior
+  const year = now.getMonth() === 0 && now.getDate() <= 6 ? now.getFullYear() - 1 : now.getFullYear();
+  $('#kicker').textContent = `Natal · ${year}`;
+}
+
 if (unlocked) {
+  // no app instalado, a tela fica em pé: assim inclinar o celular faz a neve escorregar
+  try { screen.orientation?.lock?.('portrait-primary').catch(() => {}); } catch { /* sem suporte */ }
   $('#btnInstall').hidden = true;
   $('#unlockedBadge').hidden = false;
   if (!store.get('welcomed', false)) {
     store.set('welcomed', true);
-    setTimeout(() => toast('Tudo liberado! Obrigado por baixar 🎉', 3500), 600);
+    setTimeout(() => toast('Tudo liberado. Obrigado por baixar!', 3500), 600);
   }
 } else {
   $('#btnInstall').hidden = false;
